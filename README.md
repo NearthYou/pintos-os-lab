@@ -10,8 +10,8 @@ Threads → User Programs → Virtual Memory 순서로 스케줄링, 프로세�
 
 | 단계 | 저장소 | 핵심 범위 | 검증 상태 |
 | --- | --- | --- | --- |
-| Phase 1 | [`NearthYou/pintos_lab`](https://github.com/NearthYou/pintos_lab) | alarm/priority scheduling, donation, fork/exec/wait/exit, syscall | Threads 27/27, User Programs 95/95 fresh 통과 |
-| Phase 2 | [`whiskend/pintos_302_G1`](https://github.com/whiskend/pintos_302_G1) | SPT, frame, lazy loading, swap, eviction, stack, mmap | 이번 정리에서 full suite 미실행; PR별 역사적 근거만 사용 |
+| Phase 1 | [`NearthYou/pintos_lab`](https://github.com/NearthYou/pintos_lab) | alarm/priority scheduling, donation, fork/exec/wait/exit, syscall | Threads 27/27, User Programs 95/95 재실행 통과 |
+| Phase 2 | [`whiskend/pintos_302_G1`](https://github.com/whiskend/pintos_302_G1) | SPT, frame, lazy loading, swap, eviction, stack, mmap | VM 42/47 재실행 통과, 전체 `vm check` 120/141 통과 |
 
 첫 팀에서 Threads와 User Programs를 진행한 뒤 팀이 바뀌면서 두 번째 저장소가 별도로 초기화되었습니다. Git ancestry는 연결되지 않지만 학습 진도는 같은 과정의 Virtual Memory 단계로 이어졌습니다.
 
@@ -48,7 +48,7 @@ SPT, frame, lazy loading은 `cad8798-cmd`와 페어프로그래밍했습니다. 
 
 물리 메모리가 부족해 victim frame을 고를 때 현재 실행 중인 thread의 page table을 사용하면, 다른 프로세스가 소유한 frame의 매핑을 잘못 해제할 수 있습니다. frame에 연결된 실제 page와 소유자의 page table을 기준으로 매핑을 해제하도록 수정했습니다.
 
-Swap에서는 bitmap이 반환한 slot 0을 실패로 오인하지 않도록 정상 인덱스 0과 할당 실패 값을 구분했습니다. VM 전체 suite는 현재 환경에서 다시 실행하지 못했기 때문에 README와 검증 문서에서 당시 PR 근거와 fresh test 결과를 분리합니다.
+Swap에서는 bitmap이 반환한 slot 0을 실패로 오인하지 않도록 정상 인덱스 0과 할당 실패 값을 구분했습니다. 2026년 8월 1일 팀 저장소의 `2f84f63`에서 VM suite를 다시 실행해 47개 중 42개를 통과했습니다. 같은 VM 커널로 실행되는 전체 `make -C vm check`는 141개 중 120개를 통과했습니다. 실패한 테스트와 재현 명령은 [검증 문서](docs/verification.md)에 구분해 남겼습니다.
 
 ## Architecture journey
 
@@ -67,7 +67,7 @@ Swap에서는 bitmap이 반환한 slot 0을 실패로 오인하지 않도록 정
 - [진행 타임라인](docs/timeline.md)
 - [운영체제 구조와 invariant](docs/architecture.md)
 - [개인, 페어, 팀 기여 지도](docs/contributions.md)
-- [fresh와 historical 검증 결과](docs/verification.md)
+- [재실행 결과와 당시 PR 기록](docs/verification.md)
 
 ## License boundary
 
