@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="560" viewBox="0 0 1200 560" role="img" aria-labelledby="title desc">
+  <title id="title">PintOS에서 구현한 프로세스와 페이지 수명주기</title>
+  <desc id="desc">exec부터 wait와 자원 회수까지의 프로세스 흐름과 lazy page부터 frame, eviction, swap까지의 페이지 흐름</desc>
+  <rect width="1200" height="560" fill="#f7f9fc"/>
+  <style>
+    .title{font:700 30px Arial,sans-serif;fill:#172033}.label{font:700 20px Arial,sans-serif;fill:#172033}.body{font:16px Arial,sans-serif;fill:#46536a}.box{fill:#fff;stroke:#b8c5d9;stroke-width:2}.accent{fill:#eaf1ff;stroke:#356ae6;stroke-width:2}.vm{fill:#eaf8f4;stroke:#138a72;stroke-width:2}.arrow{stroke:#52627a;stroke-width:3;fill:none;marker-end:url(#m)}
+  </style>
+  <defs><marker id="m" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#52627a"/></marker></defs>
+  <text x="60" y="55" class="title">구현한 두 수명주기</text>
+  <text x="60" y="105" class="label">프로세스</text>
+  <rect x="190" y="75" width="170" height="82" rx="16" class="accent"/><text x="275" y="108" text-anchor="middle" class="label">exec</text><text x="275" y="134" text-anchor="middle" class="body">적재 완료 통지</text>
+  <rect x="430" y="75" width="170" height="82" rx="16" class="box"/><text x="515" y="108" text-anchor="middle" class="label">run</text><text x="515" y="134" text-anchor="middle" class="body">실행과 파일 수명</text>
+  <rect x="670" y="75" width="170" height="82" rx="16" class="box"/><text x="755" y="108" text-anchor="middle" class="label">exit</text><text x="755" y="134" text-anchor="middle" class="body">종료 상태 전달</text>
+  <rect x="910" y="75" width="220" height="82" rx="16" class="accent"/><text x="1020" y="108" text-anchor="middle" class="label">wait once</text><text x="1020" y="134" text-anchor="middle" class="body">상태 회수와 정리</text>
+  <path d="M360 116 H430" class="arrow"/><path d="M600 116 H670" class="arrow"/><path d="M840 116 H910" class="arrow"/>
+  <text x="60" y="275" class="label">가상 메모리</text>
+  <rect x="190" y="235" width="170" height="90" rx="16" class="vm"/><text x="275" y="270" text-anchor="middle" class="label">lazy page</text><text x="275" y="297" text-anchor="middle" class="body">필요할 때 적재</text>
+  <rect x="430" y="235" width="170" height="90" rx="16" class="box"/><text x="515" y="270" text-anchor="middle" class="label">frame</text><text x="515" y="297" text-anchor="middle" class="body">실제 소유 page 연결</text>
+  <rect x="670" y="235" width="170" height="90" rx="16" class="vm"/><text x="755" y="270" text-anchor="middle" class="label">eviction</text><text x="755" y="297" text-anchor="middle" class="body">소유자 매핑 해제</text>
+  <rect x="910" y="235" width="220" height="90" rx="16" class="box"/><text x="1020" y="270" text-anchor="middle" class="label">swap</text><text x="1020" y="297" text-anchor="middle" class="body">slot 0과 실패값 구분</text>
+  <path d="M360 280 H430" class="arrow"/><path d="M600 280 H670" class="arrow"/><path d="M840 280 H910" class="arrow"/>
+  <path d="M1020 325 C1020 425 275 425 275 325" class="arrow"/>
+  <rect x="190" y="455" width="940" height="58" rx="14" fill="#fff" stroke="#d4dce8" stroke-width="2"/>
+  <text x="660" y="491" text-anchor="middle" class="body">핵심 기준: 현재 thread가 아니라 실제 소유 객체를 기준으로 상태와 자원을 정리한다</text>
+</svg>
