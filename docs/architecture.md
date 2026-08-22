@@ -16,6 +16,26 @@ flowchart LR
 
 timer와 scheduler를 구현한 뒤 user process의 생성, load, 대기, 종료와 자원 정리를 하나의 수명주기로 연결했습니다.
 
+```mermaid
+sequenceDiagram
+    participant Parent as 부모 process
+    participant ChildState as 공유 child 상태
+    participant Child as 자식 process
+    participant Loader as executable loader
+
+    Parent->>ChildState: 생성하고 wait 대상 등록
+    Parent->>Child: fork 또는 exec 요청
+    Child->>Loader: executable load
+    Loader-->>ChildState: load 성공 또는 실패 기록
+    ChildState-->>Parent: load 완료 통지
+    Parent->>ChildState: 한 번만 wait
+    Child->>ChildState: exit status 기록
+    ChildState-->>Parent: 종료 완료 통지
+    Parent->>ChildState: 상태 회수와 참조 해제
+```
+
+이 그림은 두 공동 저장소에서 확인한 lifecycle을 개념 수준으로 연결한 것입니다. 이 portfolio 저장소에는 PintOS C source가 없으므로 실제 struct 이름을 새로 만들어 class 관계처럼 표시하지 않습니다.
+
 ## Phase 2: 페이지 수명주기
 
 ```mermaid
@@ -32,6 +52,20 @@ flowchart LR
 ```
 
 가상 주소의 page가 lazy loading을 거쳐 frame을 얻고, 메모리가 부족하면 swap이나 file-backed 경로로 이동하는 과정을 기준으로 코드를 읽었습니다.
+
+```mermaid
+flowchart TD
+    Process[process] -->|소유| SPT[supplemental page table]
+    SPT -->|virtual address로 조회| Page[page]
+    Page <-->|resident mapping| Frame[frame]
+    Frame -->|실제 소유자의 page table 갱신| OwnerMap[owner page table]
+    Page -->|anonymous eviction| Swap[swap slot]
+    Swap -->|swap-in 뒤 slot 반환| Page
+    Page -->|file-backed eviction| File[file과 mmap]
+    File -->|lazy load 또는 fault| Page
+```
+
+핵심은 eviction을 실행한 thread와 frame의 실제 소유자가 다를 수 있다는 점입니다. 그래서 `frame`, `page`와 owner page table의 연결을 함께 갱신해야 합니다.
 
 ## 유지해야 할 조건
 
