@@ -4,7 +4,7 @@
 
 `C` `KAIST PintOS` `4인 팀 프로젝트`
 
-[구현 흐름](docs/architecture.md) | [기여 기록](docs/contributions.md) | [재실행 결과](docs/verification.md) | [진행 타임라인](docs/timeline.md)
+[구현 흐름](docs/architecture.md) | [기여 기록](docs/contributions.md) | [재실행 결과](docs/verification.md)
 
 ![프로세스와 페이지 수명주기](docs/pintos-lifecycle.svg)
 
@@ -14,7 +14,7 @@
 
 Threads, User Programs, Virtual Memory 순서로 기능을 구현하면서 scheduler에서 시작한 상태 관리가 프로세스와 page의 수명주기로 이어지는 과정을 배웠습니다.
 
-## 한눈에 보기
+## 프로젝트 개요
 
 과정 중 팀이 바뀌어 Phase 1과 Phase 2가 서로 다른 공동 저장소에서 진행됐습니다. 두 저장소의 Git history는 이어지지 않지만 같은 PintOS 과정의 연속된 단계입니다. 이 저장소는 두 단계의 구현, 검증과 개인 기여 범위를 연결해 정리한 개인 포트폴리오입니다.
 
@@ -24,6 +24,8 @@ Threads, User Programs, Virtual Memory 순서로 기능을 구현하면서 sched
 | Virtual Memory | [`whiskend/pintos_302_G1`](https://github.com/whiskend/pintos_302_G1) | SPT, frame, lazy loading, swap, eviction, stack, mmap | VM 42 / 47, 전체 120 / 141 |
 
 Phase 1의 122개 테스트는 모두 통과했습니다. Phase 2는 VM 테스트 5개가 남아 있어 전체 통과로 표시하지 않습니다. 실패 항목과 실행 환경은 [재실행 결과](docs/verification.md)에 그대로 남겼습니다.
+
+Phase 1은 2026년 4월 24일부터 5월 6일까지 진행했습니다. 팀이 바뀐 Phase 2는 5월 8일에 별도 저장소에서 시작해 5월 22일까지 SPT, frame, lazy loading, swap, eviction과 cleanup을 순서대로 통합했습니다.
 
 ## 구현한 범위
 
@@ -45,9 +47,9 @@ Phase 1의 122개 테스트는 모두 통과했습니다. Phase 2는 VM 테스�
 - stack growth와 mmap, munmap
 - fork를 위한 SPT 복사와 종료 시 자원 정리
 
-SPT, frame과 lazy loading은 `cad8798-cmd`와 페어 프로그래밍했습니다. Anonymous swap과 eviction은 이시원이 PR을 주도하고 팀 리뷰와 통합을 거쳤습니다. Virtual Memory 전체를 개인 단독 구현으로 표시하지 않습니다.
+SPT, frame과 lazy loading은 `cad8798-cmd`와 페어 프로그래밍했습니다. Anonymous swap과 eviction은 이시원이 PR을 주도하고 팀 리뷰와 통합을 거쳤습니다. Virtual Memory는 개인 단독 구현이 아닙니다.
 
-## 기억에 남은 문제 해결
+## 문제 해결
 
 ### exec와 wait를 하나의 프로세스 수명주기로 연결
 
@@ -102,7 +104,7 @@ Phase 2에서 남은 VM 실패는 `mmap-kernel`, `mmap-misalign`, `mmap-unmap`, 
 
 당시 PR에 기록된 개별 성공과 현재 전체 재실행 결과를 같은 근거처럼 합치지 않았습니다. 자세한 commit, 실행일과 환경은 [검증 문서](docs/verification.md)에서 확인할 수 있습니다.
 
-## 나의 기여 범위
+## 팀 결과와 개인 기여
 
 | 단계 | 범위 | 역할 |
 |---|---|---|
@@ -122,7 +124,6 @@ PR과 commit별 근거는 [기여 기록](docs/contributions.md)에 연결했습
 ├── docs/architecture.md      # scheduler부터 page 수명주기까지의 구조
 ├── docs/contributions.md     # 개인, 페어, 팀 기여 구분
 ├── docs/verification.md      # 재실행 명령과 통과, 실패 결과
-├── docs/timeline.md          # 두 단계와 팀 변경 기록
 ├── docs/pintos-lifecycle.svg # 프로세스와 page 수명주기 그림
 └── LICENSE-NOTICE.md         # 원본 코드와 라이선스 경계
 ```
