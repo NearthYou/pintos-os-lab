@@ -47,7 +47,7 @@ Phase 1은 2026년 4월 24일부터 5월 6일까지 진행했습니다. 팀이 �
 - stack growth와 mmap, munmap
 - fork를 위한 SPT 복사와 종료 시 자원 정리
 
-SPT, frame과 lazy loading은 `cad8798-cmd`와 페어 프로그래밍했습니다. Anonymous swap과 eviction은 이시원이 PR을 주도하고 팀 리뷰와 통합을 거쳤습니다. Virtual Memory 전체를 개인 단독 구현으로 표시하지 않습니다.
+SPT, frame과 lazy loading은 `cad8798-cmd`와 페어 프로그래밍했습니다. Anonymous swap과 eviction은 이시원이 PR을 주도하고 팀 리뷰와 통합을 거쳤습니다. Virtual Memory는 개인 단독 구현이 아닙니다.
 
 ## 문제 해결
 
