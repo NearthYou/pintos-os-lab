@@ -53,21 +53,15 @@ SPT, frame과 lazy loading은 `cad8798-cmd`와 페어 프로그래밍했습니�
 
 ### exec와 wait를 하나의 프로세스 수명주기로 연결
 
-부모가 자식 프로그램의 적재 결과를 확인하기 전에 실행을 이어가면 `exec` 실패를 놓칠 수 있습니다. 반대로 종료 상태를 여러 번 읽게 두면 같은 자식을 두 번 회수하거나 자원이 남을 수 있습니다.
-
-자식 생성, 프로그램 적재 완료 통지, 한 번만 가능한 `wait`, 종료 상태 전달과 자원 정리를 하나의 흐름으로 연결했습니다. 부모와 자식이 공유하는 상태에 동기화 지점을 두고, 적재 실패와 정상 종료를 구분해 전달했습니다.
-
-이 구현이 포함된 소스에서 Threads 27개와 User Programs 95개, 총 122개 테스트를 다시 실행해 모두 통과했습니다.
+`exec`가 load 실패를 놓치고 같은 자식을 두 번 `wait`할 수 있었다. load 완료와 exit 완료가 다름을 확인해 shared child state에 두 통지와 한 번 회수 규칙을 뒀다. 2026-07-18 재실행 기록은 122/122 통과, 병합된 PR 166은 근거다. PR 42는 종료된 미병합 scheduling 실험이며, 이 저장소에는 PintOS source가 없다.
 
 ### eviction 대상을 실제 메모리 소유자로 확인
 
-물리 메모리가 부족하면 frame table에서 내보낼 page를 선택하고 해당 page table의 매핑을 해제해야 합니다. 이때 eviction을 수행하는 현재 thread의 page table을 사용하면, 다른 프로세스가 소유한 frame의 매핑을 잘못 지울 수 있었습니다.
-
-현재 실행 중인 thread가 아니라 victim frame에 연결된 page와 실제 소유자의 page table을 기준으로 매핑을 해제하도록 수정했습니다. 실행 주체와 메모리 소유자가 다를 수 있다는 점을 코드에 반영한 변경입니다.
+2026-08-01 VM 재실행은 42/47, 전체 120/141 통과였다. eviction 실행 thread와 victim frame owner가 달라 실행 thread page table을 수정하면 mapping을 지울 수 있었다. owner page table로 unmap했고 PR 96은 개인 주도와 팀 리뷰, 통합 근거다. mmap, copy, page fault는 팀 통합이며 여기엔 PintOS source가 없다.
 
 ### swap slot 0을 실패로 오인한 문제
 
-bitmap allocator는 첫 번째로 사용할 수 있는 위치로 0을 반환할 수 있습니다. 이 값을 실패로 처리하면 정상적으로 할당한 첫 swap slot을 버리게 됩니다. 유효한 index 0과 할당 실패 값을 구분해 swap 공간을 올바르게 사용하도록 고쳤습니다.
+swap allocator가 slot 0을 반환했을 때 failure로 읽으면 첫 slot이 버려졌다. allocator 반환 경계에서 index 0과 failure sentinel을 구분했다. 2026-08-01 VM 재실행은 42/47, 전체 120/141 통과였고, 병합된 PR 92는 anonymous swap 개인 주도와 팀 리뷰 근거다. 여기엔 PintOS source가 없다.
 
 ## 구조를 이해한 방식
 
