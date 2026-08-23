@@ -49,19 +49,23 @@ Phase 1은 2026년 4월 24일부터 5월 6일까지 진행했습니다. 팀이 �
 
 SPT, frame과 lazy loading은 `cad8798-cmd`와 페어 프로그래밍했습니다. Anonymous swap과 eviction은 이시원이 PR을 주도하고 팀 리뷰와 통합을 거쳤습니다. Virtual Memory는 개인 단독 구현이 아닙니다.
 
-## 문제 해결
+## 문제 해결 과정
+
+각 사례는 문제와 원인, 선택과 구현, 검증과 한계 순서로 정리했습니다.
 
 ### exec와 wait를 하나의 프로세스 수명주기로 연결
 
-`exec`가 load 실패를 놓치고 같은 자식을 두 번 `wait`할 수 있었다. load 완료와 exit 완료가 다름을 확인해 shared child state에 두 통지와 한 번 회수 규칙을 뒀다. 2026-07-18 재실행 기록은 122/122 통과, 병합된 PR 166은 근거다. PR 42는 종료된 미병합 scheduling 실험이며, 이 저장소에는 PintOS source가 없다.
+`exec`가 load 실패를 놓치고 같은 자식을 두 번 `wait`할 수 있었습니다. load 완료와 exit 완료가 다름을 확인해 shared child state에 두 통지와 한 번 회수 규칙을 뒀습니다. 2026-07-18 재실행에서는 122/122가 통과했고 병합된 PR 166에서 구현 범위를 확인했습니다. PR 42는 종료된 미병합 scheduling 실험이며, 이 저장소에는 PintOS source가 없습니다.
 
 ### eviction 대상을 실제 메모리 소유자로 확인
 
-2026-08-01 VM 재실행은 42/47, 전체 120/141 통과였다. eviction 실행 thread와 victim frame owner가 달라 실행 thread page table을 수정하면 mapping을 지울 수 있었다. owner page table로 unmap했고 PR 96은 개인 주도와 팀 리뷰, 통합 근거다. mmap, copy, page fault는 팀 통합이며 여기엔 PintOS source가 없다.
+2026-08-01 VM 재실행에서는 42/47, 전체 120/141가 통과했습니다. eviction 실행 thread와 victim frame owner가 달라 실행 thread page table을 수정하면 mapping을 지울 수 있었습니다.
+
+owner page table로 unmap했고 PR 96에서 개인 주도와 팀 리뷰, 통합 범위를 확인했습니다. mmap, copy, page fault는 팀 통합이며 이 저장소에는 PintOS source가 없습니다.
 
 ### swap slot 0을 실패로 오인한 문제
 
-swap allocator가 slot 0을 반환했을 때 failure로 읽으면 첫 slot이 버려졌다. allocator 반환 경계에서 index 0과 failure sentinel을 구분했다. 2026-08-01 VM 재실행은 42/47, 전체 120/141 통과였고, 병합된 PR 92는 anonymous swap 개인 주도와 팀 리뷰 근거다. 여기엔 PintOS source가 없다.
+swap allocator가 slot 0을 반환했을 때 failure로 읽으면 첫 slot이 버려졌습니다. allocator 반환 경계에서 index 0과 failure sentinel을 구분했습니다. 2026-08-01 VM 재실행에서는 42/47, 전체 120/141가 통과했고, 병합된 PR 92에서 anonymous swap의 개인 주도와 팀 리뷰 범위를 확인했습니다. 이 저장소에는 PintOS source가 없습니다.
 
 ## 구조를 이해한 방식
 
@@ -79,13 +83,13 @@ flowchart LR
 
 각 단계에서 다음 조건이 깨지지 않도록 확인했습니다.
 
-- 부모는 한 자식에 대해 한 번만 wait하고 load 완료와 exit 완료를 구분한다.
-- supplemental page table은 page-aligned virtual address마다 하나의 page를 가진다.
-- resident page와 frame은 서로의 소유 관계를 일관되게 갱신한다.
-- swap-in이나 page 제거가 끝나면 사용한 swap slot을 반환한다.
-- process exit과 munmap에서 file, page와 frame을 중복 해제하지 않는다.
+- 부모는 한 자식에 대해 한 번만 wait하고 load 완료와 exit 완료를 구분합니다.
+- supplemental page table은 page-aligned virtual address마다 하나의 page를 가집니다.
+- resident page와 frame은 서로의 소유 관계를 일관되게 갱신합니다.
+- swap-in이나 page 제거가 끝나면 사용한 swap slot을 반환합니다.
+- process exit과 munmap에서 file, page와 frame을 중복 해제하지 않습니다.
 
-## 검증 결과
+## 검증과 한계
 
 | 단계 | 명령 | 결과 |
 |---|---|---:|
