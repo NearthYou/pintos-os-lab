@@ -34,7 +34,7 @@ sequenceDiagram
     Parent->>ChildState: 상태 회수와 참조 해제
 ```
 
-이 그림은 두 공동 저장소에서 확인한 lifecycle을 개념 수준으로 연결한 것입니다. 이 portfolio 저장소에는 PintOS C source가 없으므로 실제 struct 이름을 새로 만들어 class 관계처럼 표시하지 않습니다.
+이 그림은 Phase 1과 Phase 2의 process lifecycle을 하나의 흐름으로 연결합니다.
 
 ## Phase 2: 페이지 수명주기
 
